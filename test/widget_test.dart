@@ -418,6 +418,25 @@ void main() {
     expect(find.byType(FlyingProduct), findsNothing);
   });
 
+  testWidgets('tapping the logo reloads the store and keeps the cart', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tester.tap(find.byType(QuickAddButton).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(AppStrings.refresh));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(SplashView), findsOneWidget);
+
+    await tester.pump(SplashView.duration);
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashView), findsNothing);
+    expect(find.text(AppStrings.heroTitle), findsOneWidget);
+    expect(find.widgetWithText(Badge, '1'), findsWidgets);
+  });
+
   testWidgets('adds a whole bundle to the cart', (tester) async {
     await openHome(tester);
 

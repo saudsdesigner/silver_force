@@ -3,6 +3,7 @@ import 'package:silver_force/core/constants/app_assets.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/refresh_tap.dart';
 import 'package:silver_force/core/widgets/reveal_on_scroll.dart';
 import 'package:silver_force/features/auth/widgets/sign_in_button.dart';
 import 'package:silver_force/features/catalog/data/sample_products.dart';
@@ -210,7 +211,7 @@ class _MobileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset(AppAssets.logo, width: 40, height: 40),
+        RefreshTap(child: Image.asset(AppAssets.logo, width: 40, height: 40)),
         const SizedBox(width: 10),
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,

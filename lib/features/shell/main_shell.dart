@@ -4,6 +4,7 @@ import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
 import 'package:silver_force/core/widgets/fly_to_cart.dart';
+import 'package:silver_force/core/widgets/refresh_tap.dart';
 import 'package:silver_force/features/account/views/account_view.dart';
 import 'package:silver_force/features/auth/widgets/sign_in_button.dart';
 import 'package:silver_force/features/cart/views/cart_view.dart';
@@ -110,11 +111,18 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Image.asset(AppAssets.logo, width: 34, height: 34),
-          const SizedBox(width: AppSpacing.md),
-          const Text(
-            AppStrings.appName,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          RefreshTap(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.md,
+              children: [
+                Image.asset(AppAssets.logo, width: 34, height: 34),
+                const Text(
+                  AppStrings.appName,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
           ),
           const Spacer(),
           for (var i = 0; i < _destinations.length; i++)
