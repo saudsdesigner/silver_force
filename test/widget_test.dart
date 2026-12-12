@@ -374,6 +374,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(total('6,695'), findsWidgets);
 
+      // معالج إنتل من جيل ثاني يغيّر مقبس اللوحة الأم.
+      expect(find.text('AM5'), findsOneWidget);
+      final intel = find.widgetWithText(ChoiceChip, 'Intel');
+      await tester.ensureVisible(intel);
+      await tester.pumpAndSettle();
+      await tester.tap(intel);
+      await tester.pumpAndSettle();
+      final i7 = find.text('Core i7-14700K');
+      await tester.ensureVisible(i7);
+      await tester.pumpAndSettle();
+      await tester.tap(i7);
+      await tester.pumpAndSettle();
+      expect(find.text('LGA1700'), findsOneWidget);
+
       await tester.tap(
         find.widgetWithText(ElevatedButton, AppStrings.addToCart),
       );

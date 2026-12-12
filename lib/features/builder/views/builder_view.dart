@@ -5,7 +5,10 @@ import 'package:silver_force/core/constants/app_strings.dart';
 import 'package:silver_force/core/theme/app_text.dart';
 import 'package:silver_force/core/widgets/price_text.dart';
 import 'package:silver_force/features/builder/data/build_parts.dart';
+import 'package:silver_force/features/builder/data/compatibility.dart';
+import 'package:silver_force/features/builder/widgets/brand_switch.dart';
 import 'package:silver_force/features/builder/widgets/build_preview.dart';
+import 'package:silver_force/features/builder/widgets/compatibility_card.dart';
 import 'package:silver_force/features/builder/widgets/option_cards.dart';
 import 'package:silver_force/features/builder/widgets/step_layout.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
@@ -22,6 +25,11 @@ class BuilderView extends StatefulWidget {
 class _BuilderViewState extends State<BuilderView> {
   final _selected = [for (final step in partSteps) step.initial];
   int _case = 0;
+
+  /// الشركة المعروضة لكل خطوة، وتبدأ بشركة القطعة المختارة.
+  final _brand = <PartStep, String?>{
+    for (final step in partSteps) step: step.parts[step.initial].brand,
+  };
 
   Part _part(PartStep step) => step.parts[_selected[partSteps.indexOf(step)]];
 
@@ -44,12 +52,44 @@ class _BuilderViewState extends State<BuilderView> {
       specs: [
         for (final step in partSteps)
           Spec(step.icon, step.label, _part(step).name),
+        ...matchingSpecs(_part(cpuStep), _part(gpuStep)),
       ],
     );
     store
       ..addToCart(product)
       ..openTab(AppStore.cartTab);
     Navigator.pop(context);
+  }
+
+  List<Widget> _partSection(int index, PartStep step, Color color) {
+    final brand = _brand[step];
+    final shown = [
+      for (final (i, part) in step.parts.indexed)
+        if (part.brand == brand) i,
+    ];
+
+    return [
+      StepTitle(step.icon, step.label),
+      if (brand != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: BrandSwitch(
+            brands: step.brands,
+            selected: brand,
+            color: color,
+            onChanged: (value) => setState(() => _brand[step] = value),
+          ),
+        ),
+      OptionGrid(
+        count: shown.length,
+        builder: (i) => PartCard(
+          part: step.parts[shown[i]],
+          color: color,
+          selected: shown[i] == _selected[index],
+          onTap: () => setState(() => _selected[index] = shown[i]),
+        ),
+      ),
+    ];
   }
 
   @override
@@ -79,18 +119,10 @@ class _BuilderViewState extends State<BuilderView> {
           onTap: () => setState(() => _case = i),
         ),
       ),
-      for (final (index, step) in partSteps.indexed) ...[
-        StepTitle(step.icon, step.label),
-        OptionGrid(
-          count: step.parts.length,
-          builder: (i) => PartCard(
-            part: step.parts[i],
-            color: color,
-            selected: i == _selected[index],
-            onTap: () => setState(() => _selected[index] = i),
-          ),
-        ),
-      ],
+      for (final (index, step) in partSteps.indexed)
+        ..._partSection(index, step, color),
+      const SizedBox(height: AppSpacing.xl),
+      CompatibilityCard(specs: matchingSpecs(_part(cpuStep), _part(gpuStep))),
       const SizedBox(height: AppSpacing.lg),
       const Text(AppStrings.baseIncluded, style: AppText.caption),
     ];

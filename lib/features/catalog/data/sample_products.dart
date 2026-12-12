@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/core/constants/app_assets.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
+import 'package:silver_force/features/builder/data/build_parts.dart';
+import 'package:silver_force/features/builder/data/compatibility.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
 
 // بيانات تجريبية: بدّلها بمنتجاتك وأسعارك وصورك الحقيقية.
@@ -29,6 +31,7 @@ Product _pc(
       Spec(Icons.videogame_asset_outlined, 'كرت الشاشة', gpu),
       Spec(Icons.view_week_outlined, 'الرام', ram),
       Spec(Icons.storage, 'التخزين', storage),
+      ...matchingSpecs(cpuStep.named(cpu), gpuStep.named(gpu)),
     ],
   );
 }
@@ -61,8 +64,8 @@ final sampleProducts = <Product>[
     AppColors.violet,
     cpu: 'Ryzen 5 9600X',
     gpu: 'RX 9060 XT',
-    ram: 'رام 16GB',
-    storage: '1TB SSD',
+    ram: 'KingBank 32GB',
+    storage: 'KingBank 1TB',
   ),
   _pc(
     'pro',
@@ -73,8 +76,8 @@ final sampleProducts = <Product>[
     AppColors.cyan,
     cpu: 'Ryzen 7 9800X3D',
     gpu: 'RTX 5070',
-    ram: 'رام 32GB',
-    storage: '2TB SSD',
+    ram: 'XPG 32GB',
+    storage: 'XPG 2TB',
   ),
   _pc(
     'max',
@@ -85,8 +88,8 @@ final sampleProducts = <Product>[
     AppColors.accent,
     cpu: 'Core Ultra 9 285K',
     gpu: 'RTX 5080',
-    ram: 'رام 64GB',
-    storage: '4TB SSD',
+    ram: 'Corsair 64GB',
+    storage: 'Samsung 4TB',
   ),
   _pc(
     'stream',
@@ -97,8 +100,8 @@ final sampleProducts = <Product>[
     AppColors.red,
     cpu: 'Core Ultra 7 265K',
     gpu: 'RTX 5070',
-    ram: 'رام 32GB',
-    storage: '2TB SSD',
+    ram: 'BIWIN 32GB',
+    storage: 'BIWIN 2TB',
   ),
   _pc(
     'prism',
@@ -107,10 +110,10 @@ final sampleProducts = <Product>[
     AppAssets.product('pc_7'),
     14500,
     AppColors.red,
-    cpu: 'Ryzen 9 9950X',
+    cpu: 'Ryzen 9 9950X3D',
     gpu: 'RTX 5090',
-    ram: 'رام 64GB',
-    storage: '4TB SSD',
+    ram: 'G.Skill 64GB',
+    storage: 'Samsung 4TB',
   ),
   _pc(
     'ocean',
@@ -121,8 +124,8 @@ final sampleProducts = <Product>[
     AppColors.cyan,
     cpu: 'Ryzen 7 9800X3D',
     gpu: 'RX 9070 XT',
-    ram: 'رام 32GB',
-    storage: '2TB SSD',
+    ram: 'XPG 32GB',
+    storage: 'XPG 2TB',
   ),
   _pc(
     'violet',
@@ -133,8 +136,8 @@ final sampleProducts = <Product>[
     AppColors.violet,
     cpu: 'Ryzen 5 9600X',
     gpu: 'RTX 5070',
-    ram: 'رام 16GB',
-    storage: '1TB SSD',
+    ram: 'KingBank 32GB',
+    storage: 'KingBank 1TB',
   ),
   _pc(
     'emerald',
@@ -145,8 +148,8 @@ final sampleProducts = <Product>[
     AppColors.green,
     cpu: 'Core Ultra 5 245K',
     gpu: 'RTX 5070',
-    ram: 'رام 32GB',
-    storage: '1TB SSD',
+    ram: 'XPG 32GB',
+    storage: 'Kingston 1TB',
   ),
   _pc(
     'core',
@@ -157,8 +160,8 @@ final sampleProducts = <Product>[
     AppColors.accent,
     cpu: 'Core Ultra 7 265K',
     gpu: 'RTX 5070',
-    ram: 'رام 64GB',
-    storage: '2TB SSD',
+    ram: 'Kingston 64GB',
+    storage: 'WD 2TB',
   ),
   _pc(
     'frost',
@@ -169,8 +172,8 @@ final sampleProducts = <Product>[
     AppColors.cyan,
     cpu: 'Core Ultra 5 245K',
     gpu: 'RX 9060 XT',
-    ram: 'رام 32GB',
-    storage: '1TB SSD',
+    ram: 'BIWIN 32GB',
+    storage: 'BIWIN 1TB',
   ),
   _pc(
     'snow',
@@ -181,8 +184,8 @@ final sampleProducts = <Product>[
     AppColors.violet,
     cpu: 'Ryzen 9 9900X',
     gpu: 'RTX 5080',
-    ram: 'رام 32GB',
-    storage: '2TB SSD',
+    ram: 'Corsair 32GB',
+    storage: 'WD 2TB',
   ),
   _pc(
     'neon',
@@ -193,8 +196,8 @@ final sampleProducts = <Product>[
     AppColors.cyan,
     cpu: 'Ryzen 7 9700X',
     gpu: 'RX 9070',
-    ram: 'رام 32GB',
-    storage: '2TB SSD',
+    ram: 'XPG 32GB',
+    storage: 'XPG 2TB',
   ),
   _accessory('monitor', 'شاشة منحنية 34 بوصة', 1899, AppColors.cyan, const [
     Spec(Icons.aspect_ratio, 'المقاس', '34 بوصة'),

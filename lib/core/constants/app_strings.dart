@@ -76,6 +76,10 @@ abstract final class AppStrings {
   static const pickCase = 'الصندوق';
   static const baseIncluded =
       'السعر يشمل اللوحة الأم ومزود الطاقة والتبريد والتركيب.';
+  static const compatTitle = 'توافق تجميعتك';
+  static const compatNote = 'نختارها لك حسب المعالج وكرت الشاشة';
+  static const motherboard = 'اللوحة الأم';
+  static const powerSupply = 'مزود الطاقة';
   static const scoreGaming = 'الألعاب';
   static const scoreDesign = 'التصميم';
   static const scoreStreaming = 'البث';
