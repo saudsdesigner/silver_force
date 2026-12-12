@@ -1,13 +1,16 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/theme/app_text.dart';
+import 'package:silver_force/core/widgets/entrance.dart';
 import 'package:silver_force/core/widgets/product_cutout.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
 import 'package:silver_force/features/catalog/widgets/product_details_sheet.dart';
 import 'package:silver_force/features/home/data/hero_slides.dart';
+import 'package:silver_force/features/home/widgets/hero/hero_sparks.dart';
 
 class HeroStage extends StatefulWidget {
   const HeroStage({super.key, required this.slide, required this.wide});
@@ -19,27 +22,48 @@ class HeroStage extends StatefulWidget {
   State<HeroStage> createState() => _HeroStageState();
 }
 
-class _HeroStageState extends State<HeroStage>
-    with SingleTickerProviderStateMixin {
+class _HeroStageState extends State<HeroStage> with TickerProviderStateMixin {
   late final AnimationController _float = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 3),
     value: 0.5,
   );
 
+  /// يدور الشرر والمذنّب حول القاعدة.
+  late final AnimationController _energy = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  );
+
+  /// مكان الماوس فوق المنصة من -1 إلى 1.
+  Offset _pointer = Offset.zero;
+
+  void _follow(Offset position) {
+    final size = context.size!;
+    setState(
+      () => _pointer = Offset(
+        (position.dx / size.width * 2 - 1).clamp(-1, 1),
+        (position.dy / size.height * 2 - 1).clamp(-1, 1),
+      ),
+    );
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _float.stop();
+      _energy.stop();
     } else if (!_float.isAnimating) {
       _float.repeat(reverse: true);
+      _energy.repeat();
     }
   }
 
   @override
   void dispose() {
     _float.dispose();
+    _energy.dispose();
     super.dispose();
   }
 
@@ -76,7 +100,10 @@ class _HeroStageState extends State<HeroStage>
         final height = constraints.maxHeight;
         final inset = width * 0.08;
 
-        return Stack(
+        Widget shifted(Offset tilt, double depth, Widget child) =>
+            Transform.translate(offset: tilt * depth, child: child);
+
+        Widget stage(Offset tilt) => Stack(
           clipBehavior: Clip.none,
           children: [
             Positioned(
@@ -84,14 +111,23 @@ class _HeroStageState extends State<HeroStage>
               left: 0,
               right: 0,
               height: height * 0.32,
-              child: _GiantWord(word: slide.word, color: accent),
+              child: shifted(
+                tilt,
+                -18,
+                _GiantWord(word: slide.word, color: accent),
+              ),
             ),
             Positioned(
               left: width * 0.04,
               right: width * 0.04,
               bottom: 0,
               height: height * 0.22,
-              child: CustomPaint(painter: _PodiumPainter(accent)),
+              child: CustomPaint(painter: _PodiumPainter(accent, _energy)),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: SparksPainter(accent, _energy)),
+              ),
             ),
             Positioned(
               left: inset,
@@ -127,34 +163,41 @@ class _HeroStageState extends State<HeroStage>
               right: inset,
               top: height * 0.14,
               bottom: height * 0.12,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 650),
-                switchInCurve: Curves.easeOutBack,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.86,
-                      end: 1,
-                    ).animate(animation),
-                    child: child,
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0012)
+                  ..rotateY(-tilt.dx * 0.24)
+                  ..rotateX(tilt.dy * 0.12),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 650),
+                  switchInCurve: Curves.easeOutBack,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(
+                        begin: 0.86,
+                        end: 1,
+                      ).animate(animation),
+                      child: child,
+                    ),
                   ),
-                ),
-                layoutBuilder: (current, previous) => Stack(
-                  fit: StackFit.expand,
-                  children: [...previous, ?current],
-                ),
-                child: RepaintBoundary(
-                  key: ValueKey(product.id),
-                  child: _floating(
-                    Semantics(
-                      button: true,
-                      label: product.name,
-                      child: GestureDetector(
-                        onTap: () => showProductDetails(context, product),
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: cutout(glow: accent),
+                  layoutBuilder: (current, previous) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previous, ?current],
+                  ),
+                  child: RepaintBoundary(
+                    key: ValueKey(product.id),
+                    child: _floating(
+                      Semantics(
+                        button: true,
+                        label: product.name,
+                        child: GestureDetector(
+                          onTap: () => showProductDetails(context, product),
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: cutout(glow: accent),
+                          ),
                         ),
                       ),
                     ),
@@ -162,14 +205,25 @@ class _HeroStageState extends State<HeroStage>
                 ),
               ),
             ),
-            ..._specCards(product),
+            ..._specCards(product, tilt),
           ],
+        );
+
+        return MouseRegion(
+          onHover: (event) => _follow(event.localPosition),
+          onExit: (_) => setState(() => _pointer = Offset.zero),
+          child: TweenAnimationBuilder<Offset>(
+            tween: Tween(end: _pointer),
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            builder: (context, tilt, _) => stage(tilt),
+          ),
         );
       },
     );
   }
 
-  List<Widget> _specCards(Product product) {
+  List<Widget> _specCards(Product product, Offset tilt) {
     final places = widget.wide
         ? const [Alignment(1, -0.3), Alignment(-1, 0.1), Alignment(0.96, 0.62)]
         : const [Alignment(1, -0.35), Alignment(-1, 0.55)];
@@ -178,9 +232,17 @@ class _HeroStageState extends State<HeroStage>
       for (var i = 0; i < places.length && i < product.specs.length; i++)
         Align(
           alignment: places[i],
-          child: _floating(
-            _SpecCard(spec: product.specs[i], color: product.accent),
-            direction: i.isEven ? -1 : 1,
+          child: Transform.translate(
+            offset: tilt * 26,
+            child: Entrance(
+              key: ValueKey('${product.id}-$i'),
+              order: i + 3,
+              from: Offset(i.isEven ? 60 : -60, 0),
+              child: _floating(
+                _SpecCard(spec: product.specs[i], color: product.accent),
+                direction: i.isEven ? -1 : 1,
+              ),
+            ),
           ),
         ),
     ];
@@ -281,9 +343,10 @@ class _SpecCard extends StatelessWidget {
 }
 
 class _PodiumPainter extends CustomPainter {
-  const _PodiumPainter(this.color);
+  _PodiumPainter(this.color, this.turn) : super(repaint: turn);
 
   final Color color;
+  final Animation<double> turn;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -308,6 +371,24 @@ class _PodiumPainter extends CustomPainter {
           ..strokeWidth = 1.5
           ..color = color.withValues(alpha: alpha),
       );
+    }
+
+    // مذنّبين متقابلين يلفون على الحلقة الخارجية.
+    const pieces = 14;
+    for (final side in const [0.0, math.pi]) {
+      for (var i = 0; i < pieces; i++) {
+        canvas.drawArc(
+          oval(1),
+          turn.value * 2 * math.pi + side + i * 0.07,
+          0.08,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1 + 3 * i / pieces
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white.withValues(alpha: 0.9 * i / pieces),
+        );
+      }
     }
   }
 

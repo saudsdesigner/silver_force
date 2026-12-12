@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/entrance.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
 import 'package:silver_force/features/catalog/widgets/product_details_sheet.dart';
 import 'package:silver_force/features/home/data/hero_slides.dart';
@@ -152,7 +153,7 @@ class _HeroShowcaseState extends State<HeroShowcase>
     final accent = product.accent;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    return [
+    final items = [
       HeroEyebrow(color: accent),
       const SizedBox(height: AppSpacing.md),
       HeroTitle(
@@ -221,6 +222,13 @@ class _HeroShowcaseState extends State<HeroShowcase>
       ),
       const SizedBox(height: AppSpacing.xl),
       const HeroStats(),
+    ];
+
+    // المسافات ما تحتاج حركة، فنرتب العناصر الظاهرة بس.
+    var order = 0;
+    return [
+      for (final item in items)
+        if (item is SizedBox) item else Entrance(order: order++, child: item),
     ];
   }
 }

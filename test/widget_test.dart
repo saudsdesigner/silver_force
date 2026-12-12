@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/app.dart';
 import 'package:silver_force/core/constants/app_assets.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/fly_to_cart.dart';
 import 'package:silver_force/core/widgets/riyal_symbol.dart';
 import 'package:silver_force/features/builder/views/builder_view.dart';
+import 'package:silver_force/features/catalog/widgets/product_actions.dart';
 import 'package:silver_force/features/catalog/widgets/product_card.dart';
 import 'package:silver_force/features/home/widgets/category_tiles.dart';
 import 'package:silver_force/features/home/widgets/hero/hero_showcase.dart';
@@ -396,6 +398,25 @@ void main() {
       expect(find.text(AppStrings.customBuild), findsOneWidget);
     });
   }
+
+  testWidgets('a product flies to the cart when added', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const SilverForceApp());
+    await tester.pump(SplashView.duration);
+    // الواجهة فيها حركة مستمرة، فنقدّم الوقت يدوياً بدل pumpAndSettle.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.byType(QuickAddButton).first);
+    await tester.pump();
+    expect(find.byType(FlyingProduct), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byType(FlyingProduct), findsNothing);
+  });
 
   testWidgets('adds a whole bundle to the cart', (tester) async {
     await openHome(tester);

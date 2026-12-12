@@ -34,7 +34,7 @@ class HeroPriceCard extends StatelessWidget {
                   style: AppText.cardTitle,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                PriceText(
+                AnimatedPriceText(
                   product.price,
                   style: TextStyle(
                     fontSize: 28,

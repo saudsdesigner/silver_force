@@ -40,3 +40,23 @@ class PriceText extends StatelessWidget {
     );
   }
 }
+
+/// نفس [PriceText] بس الرقم يعد لين يوصل للسعر الجديد.
+class AnimatedPriceText extends StatelessWidget {
+  const AnimatedPriceText(this.amount, {super.key, required this.style});
+
+  final int amount;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: amount.toDouble()),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => PriceText(value.round(), style: style),
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'package:silver_force/core/constants/app_assets.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/fly_to_cart.dart';
 import 'package:silver_force/features/account/views/account_view.dart';
 import 'package:silver_force/features/auth/widgets/sign_in_button.dart';
 import 'package:silver_force/features/cart/views/cart_view.dart';
@@ -25,12 +26,25 @@ Widget _tabIcon(AppStore store, int index) {
     AppStore.favoritesTab => store.favorites.length,
     _ => 0,
   };
-  return Badge(
+  final icon = Badge(
     isLabelVisible: count > 0,
     label: Text('$count'),
     backgroundColor: AppColors.accent,
     textColor: AppColors.onAccent,
     child: Icon(_destinations[index].$2),
+  );
+  if (index != AppStore.cartTab) return icon;
+
+  return CartAnchor(
+    child: TweenAnimationBuilder<double>(
+      key: ValueKey(count),
+      tween: Tween(begin: count > 0 ? 1.6 : 1, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.elasticOut,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: icon,
+    ),
   );
 }
 

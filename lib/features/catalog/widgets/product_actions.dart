@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/fly_to_cart.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
 import 'package:silver_force/features/store/store_scope.dart';
 
@@ -47,7 +48,10 @@ class QuickAddButton extends StatelessWidget {
           backgroundColor: product.accent,
           foregroundColor: AppColors.background,
         ),
-        onPressed: () => store.addToCart(product),
+        onPressed: () {
+          store.addToCart(product);
+          flyToCart(context, product);
+        },
         icon: const Icon(Icons.add_shopping_cart),
       ),
     );

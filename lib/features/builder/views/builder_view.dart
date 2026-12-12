@@ -176,7 +176,7 @@ class _BuilderViewState extends State<BuilderView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              PriceText(
+              AnimatedPriceText(
                 _total,
                 style: TextStyle(
                   fontSize: 26,

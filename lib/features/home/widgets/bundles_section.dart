@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
+import 'package:silver_force/core/widgets/fly_to_cart.dart';
 import 'package:silver_force/core/theme/app_text.dart';
 import 'package:silver_force/core/widgets/price_text.dart';
 import 'package:silver_force/features/catalog/data/sample_products.dart';
@@ -127,18 +128,21 @@ class _BundleCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          ElevatedButton(
-            onPressed: () {
-              final store = StoreScope.of(context);
-              products.forEach(store.addToCart);
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(content: Text(AppStrings.bundleAdded)),
-                );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: bundle.color),
-            child: const Text(AppStrings.addBundle),
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () {
+                final store = StoreScope.of(context);
+                products.forEach(store.addToCart);
+                flyToCart(context, products.first);
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(content: Text(AppStrings.bundleAdded)),
+                  );
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: bundle.color),
+              child: const Text(AppStrings.addBundle),
+            ),
           ),
         ],
       ),

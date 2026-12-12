@@ -3,6 +3,7 @@ import 'package:silver_force/core/constants/app_colors.dart';
 import 'package:silver_force/core/constants/app_layout.dart';
 import 'package:silver_force/core/constants/app_strings.dart';
 import 'package:silver_force/core/theme/app_text.dart';
+import 'package:silver_force/core/widgets/fly_to_cart.dart';
 import 'package:silver_force/core/widgets/price_text.dart';
 import 'package:silver_force/features/catalog/models/product.dart';
 import 'package:silver_force/features/catalog/widgets/product_actions.dart';
@@ -78,7 +79,10 @@ class _ProductDetails extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           ElevatedButton.icon(
-            onPressed: () => store.addToCart(product),
+            onPressed: () {
+              store.addToCart(product);
+              flyToCart(context, product);
+            },
             style: ElevatedButton.styleFrom(backgroundColor: product.accent),
             icon: const Icon(Icons.add_shopping_cart),
             label: Text(
