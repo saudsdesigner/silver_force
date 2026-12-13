@@ -117,6 +117,25 @@ void main() {
     expect(find.text(AppStrings.heroTitle), findsOneWidget);
   });
 
+  testWidgets('the back button leaves login and sign up', (tester) async {
+    await openLogin(tester);
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+    expect(find.text(AppStrings.heroTitle), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, AppStrings.login));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(AppStrings.noAccount));
+    await tester.tap(find.text(AppStrings.noAccount));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(4));
+
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.heroTitle), findsOneWidget);
+  });
+
   testWidgets('hero switches the product and sells it', (tester) async {
     await openHome(tester);
     final hero = find.byType(HeroShowcase);

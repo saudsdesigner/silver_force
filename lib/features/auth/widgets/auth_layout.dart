@@ -41,7 +41,16 @@ class AuthLayout extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Image.asset(AppAssets.logo, height: 64),
+                      Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Image.asset(AppAssets.logo, height: 64),
+                          const Align(
+                            alignment: AlignmentDirectional.topStart,
+                            child: _BackButton(),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: AppSpacing.md),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -73,6 +82,24 @@ class AuthLayout extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton.outlined(
+      tooltip: AppStrings.back,
+      onPressed: () => Navigator.canPop(context)
+          ? Navigator.pop(context)
+          : Navigator.pushReplacementNamed(context, AppRoutes.home),
+      style: IconButton.styleFrom(
+        side: const BorderSide(color: AppColors.border),
+      ),
+      icon: const Icon(Icons.arrow_back),
     );
   }
 }

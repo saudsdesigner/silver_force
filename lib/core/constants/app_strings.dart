@@ -81,6 +81,7 @@ abstract final class AppStrings {
   static const motherboard = 'اللوحة الأم';
   static const powerSupply = 'مزود الطاقة';
   static const refresh = 'تحديث الصفحة';
+  static const back = 'رجوع';
   static const scoreGaming = 'الألعاب';
   static const scoreDesign = 'التصميم';
   static const scoreStreaming = 'البث';
